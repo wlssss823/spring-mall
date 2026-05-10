@@ -18,9 +18,6 @@ mall_vue/package-lock.json
 .DS_Store
 Thumbs.db
 
-# Uploads
-uploads/
-
 # Logs
 *.log
 
