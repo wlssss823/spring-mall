@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruangong234.mall.dao.CartMapper">
+
+    <!-- 关联查询购物车+商品信息 -->
+    <select id="selectCartWithGoods" resultType="com.ruangong234.mall.entity.CartGoodsDTO"> 
+        SELECT
+        c.id,
+        c.admin_user_id AS adminUserId,
+        c.goods_id AS goodsId,
+        c.goods_num AS goodsNum,
+        c.goods_price AS goodsPrice,
+        c.is_deleted AS isDeleted,
+        c.created_at AS createdAt,
+        c.updated_at AS updatedAt,
+        g.goods_name AS goodsName,
+        g.goods_cover_img AS goodsCoverImg
+        FROM cart c
+        LEFT JOIN tb_goods_info g ON c.goods_id = g.goods_id
+        WHERE c.admin_user_id = #{adminUserId}
+        AND c.is_deleted = 0
+    </select>
+
+</mapper>

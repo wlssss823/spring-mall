@@ -1,0 +1,107 @@
+CREATE TABLE `tb_admin_user` (
+  `admin_user_id` bigint NOT NULL AUTO_INCREMENT COMMENT '管理员id',
+  `login_user_name` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '管理员登陆名称',
+  `login_password` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '管理员登陆密码',
+  `nick_name` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '管理员显示昵称',
+  `locked` tinyint DEFAULT '0' COMMENT '是否锁定 0未锁定 1已锁定无法登陆',
+  `role` enum('ADMIN','EMPLOYEE') NOT NULL COMMENT '权限',
+  `phone` varchar(20) DEFAULT NULL COMMENT '电话',
+  PRIMARY KEY (`admin_user_id`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb3 ROW_FORMAT=DYNAMIC
+
+
+
+
+CREATE TABLE `tb_goods_info` (
+  `goods_id` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '商品表主键id',
+  `goods_name` varchar(200) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL DEFAULT '' COMMENT '商品名',
+  `goods_intro` varchar(200) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL DEFAULT '' COMMENT '商品简介',
+  `goods_category_id` bigint NOT NULL DEFAULT '0' COMMENT '关联分类id',
+  `goods_cover_img` varchar(200) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL DEFAULT '/admin/dist/img/no-img.png' COMMENT '商品主图',
+  `goods_carousel` varchar(500) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL DEFAULT '/admin/dist/img/no-img.png' COMMENT '商品轮播图',
+  `goods_detail_content` text CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '商品详情',
+  `original_price` int NOT NULL DEFAULT '1' COMMENT '商品价格',
+  `selling_price` int NOT NULL DEFAULT '1' COMMENT '商品实际售价',
+  `stock_num` int NOT NULL DEFAULT '0' COMMENT '商品库存数量',
+  `tag` varchar(20) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL DEFAULT '' COMMENT '商品标签',
+  `goods_sell_status` tinyint NOT NULL DEFAULT '0' COMMENT '商品上架状态 0-下架 1-上架',
+  `create_user` int NOT NULL DEFAULT '0' COMMENT '添加者主键id',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '商品添加时间',
+  `update_user` int NOT NULL DEFAULT '0' COMMENT '修改者主键id',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '商品修改时间',
+  PRIMARY KEY (`goods_id`) USING BTREE,
+  KEY `category_id` (`goods_category_id`),
+  CONSTRAINT `category_id` FOREIGN KEY (`goods_category_id`) REFERENCES `tb_goods_category` (`category_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=10460 DEFAULT CHARSET=utf8mb3 ROW_FORMAT=DYNAMIC
+
+
+
+
+
+CREATE TABLE `tb_goods_category` (
+  `category_id` bigint NOT NULL AUTO_INCREMENT COMMENT '分类id',
+  `category_level` tinyint NOT NULL DEFAULT '0' COMMENT '分类级别(1-一级分类 2-二级分类 3-三级分类)',
+  `parent_id` bigint NOT NULL DEFAULT '0' COMMENT '父分类id',
+  `category_name` varchar(50) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL DEFAULT '' COMMENT '分类名称',
+  `category_rank` int NOT NULL DEFAULT '0' COMMENT '排序值(字段越大越靠前)',
+  `is_deleted` tinyint NOT NULL DEFAULT '0' COMMENT '删除标识字段(0-未删除 1-已删除)',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `create_user` bigint NOT NULL DEFAULT '0' COMMENT '创建者id',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '修改时间',
+  `update_user` int DEFAULT '0' COMMENT '修改者id',
+  `product_count` int unsigned DEFAULT '0' COMMENT '分类下商品数量',
+  PRIMARY KEY (`category_id`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=80304 DEFAULT CHARSET=utf8mb3 ROW_FORMAT=DYNAMIC
+
+
+
+
+
+CREATE TABLE `cart` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '购物车记录ID（主键）',
+  `admin_user_id` bigint NOT NULL COMMENT '管理员ID，关联tb_admin_user表admin_user_id',
+  `goods_id` bigint unsigned NOT NULL COMMENT '商品ID，关联tb_goods_info表goods_id',
+  `goods_num` int unsigned NOT NULL DEFAULT '1' COMMENT '商品数量，默认1，最小1',
+  `goods_price` decimal(10,2) NOT NULL COMMENT '商品加入购物车时的实际售价（元），对应tb_goods_info的selling_price',
+  `is_deleted` tinyint unsigned NOT NULL DEFAULT '0' COMMENT '是否删除：0-未删除，1-已删除',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE KEY `uk_admin_goods` (`admin_user_id`,`goods_id`,`is_deleted`),
+  KEY `fk_cart_goods` (`goods_id`),
+  KEY `idx_admin_user_id` (`admin_user_id`) USING BTREE,
+  CONSTRAINT `fk_cart_goods` FOREIGN KEY (`goods_id`) REFERENCES `tb_goods_info` (`goods_id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=1997623747229626370 DEFAULT CHARSET=utf8mb3 ROW_FORMAT=DYNAMIC COMMENT='购物车表'
+
+
+
+
+CREATE TABLE `banner` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `banner_name` varchar(100) NOT NULL COMMENT '轮播图名称（后台管理用）',
+  `img_url` varchar(255) DEFAULT '' COMMENT '轮播图图片链接',
+  `description` varchar(255) DEFAULT '' COMMENT '轮播图描述信息',
+  `sort` int NOT NULL DEFAULT '0' COMMENT '排序值（数字越小越靠前）',
+  `status` tinyint(1) NOT NULL DEFAULT '1' COMMENT '状态：1-启用 0-禁用',
+  `creator` varchar(50) DEFAULT '' COMMENT '创建人（管理员账号/名称）',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `is_del` tinyint(1) NOT NULL DEFAULT '0' COMMENT '软删除：1-删除 0-未删除',
+  `banner_href` varchar(255) DEFAULT NULL COMMENT 'banner 跳转链接',
+  PRIMARY KEY (`id`) USING BTREE,
+  KEY `idx_status_sort` (`status`,`sort`) COMMENT '状态+排序索引'
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='轮播图表（绑定商品）'
+
+
+
+
+
+CREATE TABLE `file_upload_record` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '主键ID，唯一标识每条上传记录',
+  `upload_user` varchar(64) NOT NULL COMMENT '上传用户（建议存储用户ID，关联用户表）',
+  `upload_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '上传时间，默认自动填充当前时间',
+  `file_name` varchar(255) NOT NULL COMMENT '上传文件原始名称（含扩展名）',
+  PRIMARY KEY (`id`),
+  KEY `idx_upload_user` (`upload_user`) COMMENT '按上传用户查询索引',
+  KEY `idx_upload_time` (`upload_time`) COMMENT '按上传时间查询索引'
+) ENGINE=InnoDB AUTO_INCREMENT=23 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='文件上传记录表'

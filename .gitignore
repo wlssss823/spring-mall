@@ -1,0 +1,28 @@
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# Maven
+mall/target/
+*.jar
+*.war
+
+# Node
+mall_vue/mall/node_modules/
+mall_vue/node_modules/
+mall_vue/package-lock.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Uploads
+uploads/
+
+# Logs
+*.log
+
+# Compiled
+*.class

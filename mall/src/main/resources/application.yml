@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    username: root
+    password: root
+    url: jdbc:mysql://localhost:3307/mall?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+file :
+    upload:
+      path: ../uploads/
+      static-path-pattern-1: /**
+      path_1: ${user.dir}/../uploads/banner-img/
+mybatis-plus:
+  type-aliases-package: com.ruangong234.mall.entity
+#  mapper-locations: classpath*:mapper/*.xml
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
